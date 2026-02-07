@@ -8,33 +8,63 @@ from openai import OpenAI
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 
-TOOLS = [{
-    "type": "function",
-    "function": {
-        "name": "Read",
-        "description": "Read and return the contents of a file",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "file_path": {
-                    "type": "string",
-                    "description": "The path to the file to read"
-                }
-            },
-            "required": ["file_path"]
+TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "Read",
+            "description": "Read and return the contents of a file",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "file_path": {
+                        "type": "string",
+                        "description": "The path to the file to read"
+                    }
+                },
+                "required": ["file_path"]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "Write",
+            "description": "Write content to a file",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "file_path": {
+                        "type": "string",
+                        "description": "The path of the file to write to"
+                    },
+                    "content": {
+                        "type": "string",
+                        "description": "The content to write to the file"
+                    }
+                },
+                "required": ["file_path", "content"]
+            }
         }
     }
-}]
+]
 
 def read_file(file_path):
     with open(file_path, "r") as f:
         return f.read()
 
+def write_file(file_path, content):
+    with open(file_path, "w") as f:
+        f.write(content)
+    return f"Successfully wrote to {file_path}"
+
 def execute_tool(name, arguments):
     """Execute a tool and return its result."""
+    params = json.loads(arguments)
     if name == "Read":
-        params = json.loads(arguments)
         return read_file(**params)
+    elif name == "Write":
+        return write_file(**params)
     else:
         return f"Unknown tool: {name}"
 

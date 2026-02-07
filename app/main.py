@@ -21,19 +21,20 @@ def main():
     chat = client.chat.completions.create(
         model="anthropic/claude-haiku-4.5",
         messages=[{"role": "user", "content": args.p}],
-        tools=[
-            {
+        tools=[{
                 "type": "function",
                 "function": {
                     "name": "Read",
-                    "description": "Get the current weather in a given location",
+                    "description": "Read and return the contents of a file",
                     "parameters": {
                         "type": "object",
                         "properties": {
-                            "location": {"type": "string", "description": "The location to get the weather for"},
-                            "unit": {"type": "string", "description": "The unit to use for the temperature"},
+                            "file_path": {
+                                "type": "string",
+                                "description": "The path to the file to read",
+                            }
                         },
-                        "required": ["location", "unit"],
+                        "required": ["file_path"],
                     },
                 },
             }

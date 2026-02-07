@@ -21,6 +21,23 @@ def main():
     chat = client.chat.completions.create(
         model="anthropic/claude-haiku-4.5",
         messages=[{"role": "user", "content": args.p}],
+        tools=[
+            {
+                "type": "function",
+                "function": {
+                    "name": "Read",
+                    "description": "Get the current weather in a given location",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "location": {"type": "string", "description": "The location to get the weather for"},
+                            "unit": {"type": "string", "description": "The unit to use for the temperature"},
+                        },
+                        "required": ["location", "unit"],
+                    },
+                },
+            }
+        ],
     )
 
     if not chat.choices or len(chat.choices) == 0:

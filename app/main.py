@@ -1,12 +1,16 @@
 import argparse
 import os
 import sys
+import json
 
 from openai import OpenAI
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 
+def read_file(file_path):
+    with open(file_path, "r") as f:
+        return f.read()
 
 def main():
     p = argparse.ArgumentParser()
@@ -50,5 +54,13 @@ def main():
     print(chat.choices[0].message.content)
 
 
+    if chat.choices[0].message.tool_calls:
+        call = chat.choices[0].message.tool_calls[0]
+
+        if call.type == "function" and call.function.name == "Read":
+            params = json.loads(call.function.arguments)
+            print(read_file(**params))
+    else:
+        print(chat.choices[0].message.content)
 if __name__ == "__main__":
     main()
